@@ -38,8 +38,9 @@ export default function ChartFrame({
           width: '100%',
           aspectRatio: `${width} / ${height}`,
           // Scale the fixed-size SVG to the container at its design ratio.
-          // The wrapper has no static class, only the generated one.
-          '& [class*="MuiChartsWrapper-root"]': {
+          // The chart wrapper has no static class, and production class names
+          // drop the "MuiChartsWrapper" label, so select it by position.
+          '& > div': {
             display: 'block',
             width: '100%',
           },

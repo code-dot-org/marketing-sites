@@ -3,15 +3,13 @@ import ExperiencePage, {
 } from '@/app/[brand]/[locale]/[[...paths]]/page';
 import {Brand} from '@/config/brand';
 
-import MethodologyPage, {
-  generateMetadata,
-  revalidate,
-} from '../methodology/page';
+import * as methodology from '../methodology/page';
+import * as reportData from '../report-data/page';
 
 jest.mock('@/app/[brand]/[locale]/[[...paths]]/page', () => ({
   __esModule: true,
   default: jest.fn(async () => 'experience'),
-  generateMetadata: jest.fn(async () => ({title: 'Methodology'})),
+  generateMetadata: jest.fn(async () => ({title: 'Experience'})),
 }));
 
 const props = () => ({
@@ -19,29 +17,34 @@ const props = () => ({
   searchParams: Promise.resolve({}),
 });
 
-describe('methodology route', () => {
+describe.each([
+  ['methodology', methodology],
+  ['report-data', reportData],
+])('%s route', (slug, route) => {
+  const paths = ['state-of-digital-fluency', slug];
+
+  beforeEach(() => jest.clearAllMocks());
+
   it('revalidates every 15 minutes', () => {
-    expect(revalidate).toBe(900);
+    expect(route.revalidate).toBe(900);
   });
 
   it('serves the Experience at the fixed slug', async () => {
-    await expect(MethodologyPage(props())).resolves.toBe('experience');
+    await expect(route.default(props())).resolves.toBe('experience');
 
     const {params} = (ExperiencePage as jest.Mock).mock.calls[0][0];
     await expect(params).resolves.toEqual({
       brand: Brand.CODE_DOT_ORG,
       locale: 'fr-FR',
-      paths: ['state-of-digital-fluency', 'methodology'],
+      paths,
     });
   });
 
   it('uses the Experience metadata for the same slug', async () => {
-    await expect(generateMetadata(props())).resolves.toEqual({
-      title: 'Methodology',
+    await expect(route.generateMetadata(props())).resolves.toEqual({
+      title: 'Experience',
     });
     const {params} = (experienceMetadata as jest.Mock).mock.calls[0][0];
-    await expect(params).resolves.toMatchObject({
-      paths: ['state-of-digital-fluency', 'methodology'],
-    });
+    await expect(params).resolves.toMatchObject({paths});
   });
 });

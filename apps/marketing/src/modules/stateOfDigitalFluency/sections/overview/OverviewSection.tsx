@@ -22,6 +22,7 @@ import {
 } from '../../readReport';
 import {ReportFooter, ReportHero, ReportSection} from '../common';
 
+import OverviewAcknowledgments from './OverviewAcknowledgments';
 import OverviewDownloads from './OverviewDownloads';
 import OverviewMapPanel, {type PanelState} from './OverviewMapPanel';
 import OverviewNational from './OverviewNational';
@@ -215,6 +216,8 @@ export default function OverviewSection({
         nationalSummaryUrl={nationalSummaryUrl}
         pastReports={pastReports}
       />
+
+      <OverviewAcknowledgments />
     </>
   );
 }
