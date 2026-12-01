@@ -95,7 +95,7 @@ describe('State of Digital Fluency routes', () => {
     }
   });
 
-  it.each(['zz', 'AL', 'methodology', 'rankings'])(
+  it.each(['zz', 'AL', 'methodology', 'report-data', 'rankings'])(
     'returns notFound for the state segment %s',
     async state => {
       await expect(
