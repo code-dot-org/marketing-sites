@@ -7,11 +7,11 @@ import StatGroup from '@/components/dataDisplay/stat/StatGroup';
 import type {FileDownloadEntry} from '@/types/contentful/entries/FileDownload';
 
 import {
-  BAND_FILLS,
-  BANDS,
+  bandFill,
   NATIONAL_SUMMARY_LABEL,
   NOT_REPORTED,
   OVERVIEW_INTRO,
+  SCORE_BANDS,
 } from '../../constants';
 import {MAP_ANCHOR, methodologyPath, statePath} from '../../paths';
 import {
@@ -33,11 +33,15 @@ const OVERVIEW = [
   'Find your state on the map to see its full profile.',
 ];
 
-/** The Studio "Statistics - centered no subtext" style, shrunk to fit six. */
-const statStyle = {layout: 'centered', size: 'medium'} as const;
+/** The Studio statistics row: default size, LG on mobile. */
+const statStyle = {
+  layout: 'centered',
+  size: 'responsive',
+  emptyLabel: NOT_REPORTED,
+} as const;
 
 const bandLabel = (band: string | null) =>
-  BANDS.find(b => b.band === band)?.label ?? NOT_REPORTED;
+  SCORE_BANDS.find(b => b.band === band)?.label ?? NOT_REPORTED;
 
 const bothGender = (g: {female: number | null; male: number | null} | null) =>
   g && g.female != null && g.male != null
@@ -64,7 +68,15 @@ export default function OverviewSection({
     <UsMap
       title="Digital Fluency Index Score by state"
       emptyLabel={NOT_REPORTED}
-      legend={[...BANDS.map(b => ({label: b.label, fill: b.fill}))]}
+      // Each band's state count lives here, not in the stats row.
+      legend={SCORE_BANDS.map(b => {
+        const count = stats.bandCounts[b.band];
+        return {
+          label: b.label,
+          detail: `${count} ${count === 1 ? 'state' : 'states'}`,
+          fill: b.fill,
+        };
+      })}
       tableColumns={[
         {key: 'name', label: 'State'},
         {key: 'score', label: 'Score', numeric: true},
@@ -74,7 +86,7 @@ export default function OverviewSection({
         code: r.postal,
         name: r.name,
         label: `${r.name}, score ${formatScore(r.total)}, ${bandLabel(r.band)}`,
-        fill: r.band ? BAND_FILLS[r.band] : null,
+        fill: r.band ? bandFill(r.band) : null,
         href: statePath(r.slug, locale),
         cells: {
           name: r.name,
@@ -107,41 +119,34 @@ export default function OverviewSection({
         }
       />
 
-      <ReportSection label="National summary" background="purpleDark">
-        <StatGroup label="National summary" columns={6} wideFrom="lg">
-          <Stat
-            label={'Avg Digital Fluency\nIndex Score'}
-            value={stats.averageScore}
-            emptyLabel={NOT_REPORTED}
-            {...statStyle}
-          />
-          {BANDS.map(b => (
+      <ReportSection
+        label="National summary"
+        background="purpleDark"
+        padding="m"
+      >
+        {/* Narrowed so three stats sit evenly spaced, not at the edges. */}
+        <Box sx={{width: '100%', maxWidth: 960, mx: 'auto'}}>
+          <StatGroup label="National averages" spread>
             <Stat
-              key={b.band}
-              // The range never splits across lines.
-              label={`States scoring\n${b.label.replace(/ /g, '\u00A0')}`}
-              value={stats.bandCounts[b.band]}
-              digits={0}
-              emptyLabel={NOT_REPORTED}
+              label={'Avg Digital Fluency\nIndex Score'}
+              value={stats.averageScore}
               {...statStyle}
             />
-          ))}
-          <Stat
-            label={'Avg HS\nAccess'}
-            value={stats.access}
-            unit="%"
-            digits={0}
-            emptyLabel={NOT_REPORTED}
-            {...statStyle}
-          />
-          <Stat
-            label={'Avg HS\nParticipation'}
-            value={stats.participation}
-            unit="%"
-            emptyLabel={NOT_REPORTED}
-            {...statStyle}
-          />
-        </StatGroup>
+            <Stat
+              label={'Avg HS\nAccess'}
+              value={stats.access}
+              unit="%"
+              digits={0}
+              {...statStyle}
+            />
+            <Stat
+              label={'Avg HS\nParticipation'}
+              value={stats.participation}
+              unit="%"
+              {...statStyle}
+            />
+          </StatGroup>
+        </Box>
       </ReportSection>
 
       <ReportSection

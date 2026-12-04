@@ -10,9 +10,11 @@ import logoImage from '@public/images/codeai-logo-primary.svg';
 import {
   GENDER_COLORS,
   HIGHLIGHTS,
+  METRIC_COLORS,
   NOT_REPORTED,
+  bandFill,
+  SCORE_BANDS,
   SCORE_FORMULA,
-  TIER_COLORS,
   TIER_LABELS,
   TIER_SEGMENTS,
 } from '../../constants';
@@ -37,21 +39,9 @@ import PrintLayout, {
   PrintHeading,
   PrintPage,
   PURPLE_BG,
-  TIER_GRADIENT_TEXT,
-  TIER_GRADIENTS,
+  bandHero,
 } from './PrintLayout';
-import {
-  COMPACT_BAR_FILLS,
-  CompactRankList,
-  RankChart,
-  RankChartKey,
-} from './PrintRankChart';
-
-const TIER_THRESHOLDS = [
-  {label: 'Transformative', range: '81-100', color: TIER_COLORS.Transformative},
-  {label: 'Developing', range: '51-80', color: TIER_COLORS.Developing},
-  {label: 'Emerging', range: '0-50', color: TIER_COLORS.Emerging},
-] as const;
+import {CompactRankList, RankChart, RankChartKey} from './PrintRankChart';
 
 // Report page 5's component descriptions. Leadership wording approved by the Policy team 2026-11-18.
 const BREAKDOWN = [
@@ -165,8 +155,7 @@ function TierPill({tier}: {tier: Tier}) {
 
 /** The score card: a white circle with the total, then the components. */
 function ScoreHero({score}: {score: StateModel['score']}) {
-  const tier = score.tierLabel ?? 'Emerging';
-  const color = TIER_GRADIENT_TEXT[tier];
+  const {background, color} = bandHero(score.total);
   return (
     <Box
       sx={{
@@ -177,7 +166,7 @@ function ScoreHero({score}: {score: StateModel['score']}) {
         borderRadius: '12px',
         px: '22px',
         py: '12px',
-        background: TIER_GRADIENTS[tier],
+        background,
         color,
       }}
     >
@@ -199,7 +188,7 @@ function ScoreHero({score}: {score: StateModel['score']}) {
             fontSize: '34px',
             fontWeight: 800,
             lineHeight: 1,
-            color: TIER_COLORS[tier],
+            color: CODEAI.purpleDark,
           }}
         >
           {formatScore(score.total)}
@@ -477,12 +466,16 @@ function RankingTitle({
   rank,
   summary,
   note,
+  nationalLabel,
+  bands,
 }: {
   heading: string;
   name: string;
   rank: number | null;
   summary?: string;
   note?: string;
+  nationalLabel?: string;
+  bands?: boolean;
 }) {
   return (
     <Box>
@@ -519,7 +512,7 @@ function RankingTitle({
           </Text>
         )}
       </Box>
-      <RankChartKey />
+      <RankChartKey nationalLabel={nationalLabel} bands={bands} />
     </Box>
   );
 }
@@ -535,18 +528,23 @@ function RankingPage({
   national,
   format,
   footer,
+  nationalLabel,
+  color,
   children,
 }: {
   label: string;
   heading: string;
   summary?: string;
   note?: string;
+  nationalLabel?: string;
   model: StateModel;
   rows: RankRow[];
   rank: number | null;
   national: number | null;
   format: (v: number) => string;
   footer: string;
+  /** Access and participation: one colour, not the score band. */
+  color?: string;
   children?: ReactNode;
 }) {
   return (
@@ -557,6 +555,8 @@ function RankingPage({
         rank={rank}
         summary={summary}
         note={note}
+        nationalLabel={nationalLabel}
+        bands={!color}
       />
       <RankChart
         label={`${heading}: all states, ranked`}
@@ -564,16 +564,16 @@ function RankingPage({
         postal={model.postal}
         national={national}
         format={format}
+        color={color}
       />
       {children}
     </PrintPage>
   );
 }
 
-/** Page 2's summary: the score in a tier-coloured circle, and how it's built. */
+/** Page 2's summary: the score in a band-coloured circle, and how it's built. */
 function ScoreSummary({model}: {model: StateModel}) {
   const {score} = model;
-  const tier = score.tierLabel ?? 'Emerging';
   return (
     <Box
       sx={{
@@ -595,8 +595,7 @@ function ScoreSummary({model}: {model: StateModel}) {
             height: 96,
             mx: 'auto',
             borderRadius: '50%',
-            background: TIER_GRADIENTS[tier],
-            color: TIER_GRADIENT_TEXT[tier],
+            ...bandHero(score.total),
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -609,9 +608,6 @@ function ScoreSummary({model}: {model: StateModel}) {
             {formatScore(score.total)}
           </Box>
           <Box sx={{fontSize: '9px', fontWeight: 400}}>out of 100</Box>
-          {score.tierLabel && (
-            <Box sx={{fontSize: '11px', mt: '2px'}}>{score.tierLabel}</Box>
-          )}
         </Box>
         <Text size={11} sx={{fontWeight: 700, color: '#555', mt: '8px'}}>
           {model.name}
@@ -648,7 +644,7 @@ function ScoreSummary({model}: {model: StateModel}) {
           ))}
         </Box>
         <Text size={11} sx={{fontWeight: 700, color: '#555', mb: '4px'}}>
-          Tier thresholds:
+          Score bands:
         </Text>
         <Box
           component="ul"
@@ -661,10 +657,10 @@ function ScoreSummary({model}: {model: StateModel}) {
             gap: '12px',
           }}
         >
-          {TIER_THRESHOLDS.map(t => (
+          {SCORE_BANDS.map(b => (
             <Box
               component="li"
-              key={t.label}
+              key={b.band}
               sx={{display: 'flex', alignItems: 'center', gap: '5px'}}
             >
               <Box
@@ -673,12 +669,10 @@ function ScoreSummary({model}: {model: StateModel}) {
                   width: 10,
                   height: 10,
                   borderRadius: '2px',
-                  background: t.color,
+                  background: b.fill,
                 }}
               />
-              <span>
-                <strong>{t.label}</strong> {t.range}
-              </span>
+              <strong>{b.label}</strong>
             </Box>
           ))}
         </Box>
@@ -722,7 +716,6 @@ export default function PrintReport({
   const year = dataAsOf ? dataAsOf.slice(0, 4) : null;
   const dataLine = dataAsOf ? `Data as of ${dataAsOf}` : null;
   const stateFooter = footerText(year, name, dataLine);
-  const tier = score.tierLabel ?? 'Emerging';
   const counts = national.policyCounts;
   const scoreText = `${formatScore(score.total)} / 100`;
   const nationalGender = national.gender;
@@ -826,6 +819,8 @@ export default function PrintReport({
         label="Page 3 · High School Access Ranking"
         heading="High School Access"
         summary="in HS access"
+        nationalLabel="HS access national avg"
+        color={METRIC_COLORS.access}
         model={model}
         rows={rankings.access}
         rank={rankings.ranks.access}
@@ -839,6 +834,8 @@ export default function PrintReport({
         label="Page 4 · HS Participation Ranking"
         heading="High School Participation (all students)"
         summary="in HS participation"
+        nationalLabel="HS participation national avg"
+        color={METRIC_COLORS.participation}
         model={model}
         rows={rankings.participation}
         rank={rankings.ranks.participation}
@@ -852,9 +849,7 @@ export default function PrintReport({
         label={`Page 5 · ${name} Score Deep Dive`}
         footer={stateFooter}
       >
-        <HeaderBand
-          aside={`${scoreText}${score.tierLabel ? ` · ${score.tierLabel}` : ''}`}
-        >
+        <HeaderBand aside={scoreText}>
           <PrintHeading level="h2" sx={{fontSize: '24px'}}>
             {name.toUpperCase()} · Score Breakdown
           </PrintHeading>
@@ -953,8 +948,7 @@ export default function PrintReport({
       <PrintPage label="Page 6 · National Overview" footer={stateFooter}>
         <Box
           sx={{
-            background: TIER_GRADIENTS[tier],
-            color: TIER_GRADIENT_TEXT[tier],
+            ...bandHero(score.total),
             borderRadius: '12px',
             px: '30px',
             py: '24px',
@@ -1210,7 +1204,7 @@ export default function PrintReport({
               label="States ranked by Digital Fluency Index Score"
               rows={rankings.score}
               postal={postal}
-              fill={COMPACT_BAR_FILLS.score}
+              fill={row => bandFill(row.band)}
               format={v => v.toFixed(1)}
               rowHeight={15}
             />
@@ -1225,15 +1219,20 @@ export default function PrintReport({
             >
               {(
                 [
-                  ['High School Access', rankings.access, 'access', 0],
+                  [
+                    'High School Access',
+                    rankings.access,
+                    METRIC_COLORS.access,
+                    0,
+                  ],
                   [
                     'High School Participation',
                     rankings.participation,
-                    'participation',
+                    METRIC_COLORS.participation,
                     1,
                   ],
                 ] as const
-              ).map(([heading, rows, fill, digits]) => (
+              ).map(([heading, rows, color, digits]) => (
                 <Box key={heading}>
                   <PrintHeading
                     level="h3"
@@ -1250,7 +1249,7 @@ export default function PrintReport({
                     label={`States ranked by ${heading}`}
                     rows={rows}
                     postal={postal}
-                    fill={COMPACT_BAR_FILLS[fill]}
+                    fill={color}
                     format={v => fmtPct(v, digits)}
                     rowHeight={15}
                   />

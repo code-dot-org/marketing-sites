@@ -84,25 +84,40 @@ export default function RankList({
                   {rank}
                 </Paragraph>
                 {/* Only the abbreviation is linked; its name leads with it. */}
-                <Link
-                  href={statePath(row.slug, locale)}
-                  isLinkExternal={false}
-                  // Matches the text-sm rank and value beside it.
-                  size="m"
-                  ariaLabel={`${row.postal}, ${row.name}: ${
-                    notReported ? NOT_REPORTED : format(row.value!)
-                  }`}
-                  removeMarginBottom
+                <Box
+                  component="span"
+                  // Black, and the weight and line height of the text-sm
+                  // rank and value beside it, so all three share a baseline.
+                  sx={{
+                    display: 'flex',
+                    '& a.MuiLink-root, & a.MuiLink-root span': {
+                      fontWeight: 600,
+                      lineHeight: '1.25rem',
+                    },
+                  }}
                 >
-                  {row.postal}
-                </Link>
+                  <Link
+                    href={statePath(row.slug, locale)}
+                    isLinkExternal={false}
+                    color="black"
+                    // Matches the text-sm rank and value beside it.
+                    size="m"
+                    ariaLabel={`${row.postal}, ${row.name}: ${
+                      notReported ? NOT_REPORTED : format(row.value!)
+                    }`}
+                    removeMarginBottom
+                  >
+                    {row.postal}
+                  </Link>
+                </Box>
               </>
             )}
             <Box
               aria-hidden
               sx={{
                 height: isPrint ? 6 : 10,
-                background: codeaiVar('gray2'),
+                // The lightest grey, so the palest band still stands out.
+                background: codeaiVar('gray1'),
                 borderRadius: '2px',
               }}
             >

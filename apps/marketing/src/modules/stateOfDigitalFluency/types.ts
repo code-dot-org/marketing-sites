@@ -21,8 +21,8 @@ export type Tier =
   | 'developing'
   | 'transformative';
 
-export type TierLabel = 'Transformative' | 'Developing' | 'Emerging';
-export type Band = '81-100' | '51-80' | '0-50';
+/** Index score bands, set by the site from the score (not stored in the report). */
+export type ScoreBand = '0-20' | '20-40' | '40-60' | '60-80' | '80-100';
 /** A school year header such as `2025_26`. */
 export type YearKey = string;
 
@@ -78,8 +78,6 @@ export interface StateRecord {
     leadership: number | null;
     total: number | null;
     complete: boolean;
-    tierLabel: TierLabel | null;
-    band: Band | null;
     change: number | null;
   };
   ranks: {
@@ -107,7 +105,6 @@ export interface ReportData {
   };
   national: {
     averageScore: Figure;
-    bandCounts: Record<Band | 'notScored', number>;
     access: Figure & {series: YearValue[]};
     participation: Figure;
     gender: {female: Figure; male: Figure};
