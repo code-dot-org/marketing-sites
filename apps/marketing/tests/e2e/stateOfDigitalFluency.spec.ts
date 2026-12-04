@@ -30,13 +30,15 @@ test.describe('State of Digital Fluency', () => {
     );
   });
 
-  test('preview is never cached', async ({page}) => {
+  test('draft mode is never cached', async ({page}) => {
     test.skip(getTestStage() === 'development', 'Only runs in Docker mode');
 
     const response = await new MarketingPage(page, {
       locale: 'en-US',
-      isPreview: true,
-    }).goto(BASE);
+    }).enableDraftMode(
+      process.env.DRAFT_MODE_TOKEN ?? '',
+      'state-of-digital-fluency',
+    );
     test.skip(response?.status() === 404, 'No report entry here');
 
     expect(response?.headers()['cache-control']).toEqual(
