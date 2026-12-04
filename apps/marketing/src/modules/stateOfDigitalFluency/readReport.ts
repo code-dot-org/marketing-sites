@@ -1,21 +1,21 @@
 // Turns the raw report into page view models. Tolerant: any missing or
-// malformed leaf becomes null ("Not reported"); nothing is re-scored.
+// malformed leaf becomes null ("Not reported"); nothing is re-scored. Score
+// bands are display only, so they come from the score here, not the report.
 
 import {
   NOT_REPORTED,
   POLICY_GROUPS,
   POLICY_LABELS,
-  NOT_SCORED_COLOR,
-  TIER_COLORS,
+  SCORE_BANDS,
+  scoreBand,
 } from './constants';
 import type {
-  Band,
   PolicyKey,
   RawReportData,
   RawStateRecord,
   Report,
+  ScoreBand,
   Tier,
-  TierLabel,
 } from './types';
 
 const TIERS: Tier[] = [
@@ -26,12 +26,6 @@ const TIERS: Tier[] = [
   'developing',
   'transformative',
 ];
-const TIER_LABEL_VALUES: TierLabel[] = [
-  'Transformative',
-  'Developing',
-  'Emerging',
-];
-const BAND_VALUES: Band[] = ['81-100', '51-80', '0-50'];
 
 // ── Primitive readers ────────────────────────────────────────────────────────
 
@@ -77,8 +71,7 @@ export interface StateSummary {
   name: string;
   slug: string;
   total: number | null;
-  tierLabel: TierLabel | null;
-  band: Band | null;
+  band: ScoreBand | null;
   ranks: {
     score: number | null;
     access: number | null;
@@ -89,15 +82,14 @@ export interface StateSummary {
 }
 
 function readSummary(state: RawStateRecord): StateSummary {
-  const score = obj(state.score);
+  const total = num(obj(state.score).total);
   const ranks = obj(state.ranks);
   return {
     postal: state.postal,
     name: state.name,
     slug: text(state.slug) ?? state.postal.toLowerCase(),
-    total: num(score.total),
-    tierLabel: oneOf(TIER_LABEL_VALUES, score.tierLabel),
-    band: oneOf(BAND_VALUES, score.band),
+    total,
+    band: scoreBand(total)?.band ?? null,
     ranks: {
       score: num(ranks.score),
       access: num(ranks.access),
@@ -117,8 +109,14 @@ function orderByRank(states: StateSummary[], key: keyof StateSummary['ranks']) {
   return [...ranked, ...unranked];
 }
 
-export const tierColor = (tierLabel: TierLabel | null) =>
-  tierLabel ? TIER_COLORS[tierLabel] : NOT_SCORED_COLOR;
+/** States per score band. Unscored states aren't counted. */
+const countBands = (states: StateSummary[]) =>
+  Object.fromEntries(
+    SCORE_BANDS.map(({band}) => [
+      band,
+      states.filter(s => s.band === band).length,
+    ]),
+  ) as Record<ScoreBand, number>;
 
 function readTrends(data: RawReportData) {
   const trends = obj(obj(data.meta).trendsAvailable);
@@ -133,7 +131,6 @@ function readNational(data: RawReportData) {
   const national = obj(data.national);
   const value = (key: string) => num(obj(national[key]).value);
   const gender = obj(national.gender);
-  const bandCounts = obj(national.bandCounts);
   const access = obj(national.access);
   const series = Array.isArray(access.series) ? access.series : [];
   return {
@@ -143,11 +140,6 @@ function readNational(data: RawReportData) {
     gender: {
       female: num(obj(gender.female).value),
       male: num(obj(gender.male).value),
-    },
-    bandCounts: {
-      '81-100': num(bandCounts['81-100']),
-      '51-80': num(bandCounts['51-80']),
-      '0-50': num(bandCounts['0-50']),
     },
     accessByYear: Object.fromEntries(
       series
@@ -166,7 +158,7 @@ export interface OverviewModel {
   yearLabel: string | null;
   stats: {
     averageScore: number | null;
-    bandCounts: Record<Band, number | null>;
+    bandCounts: Record<ScoreBand, number>;
     access: number | null;
     participation: number | null;
   };
@@ -186,7 +178,7 @@ export function toOverviewModel(report: Report): OverviewModel {
     yearLabel: text(obj(report.data.meta).participationYearLabel),
     stats: {
       averageScore: national.averageScore,
-      bandCounts: national.bandCounts,
+      bandCounts: countBands(report.data.states.map(readSummary)),
       access: national.access,
       participation: national.participation,
     },
@@ -217,7 +209,8 @@ export interface RankRow {
   slug: string;
   rank: number | null;
   value: number | null;
-  tierLabel: TierLabel | null;
+  /** The state's score band, which colours every ranking's bar. */
+  band: ScoreBand | null;
 }
 
 interface Neighbour {
@@ -245,7 +238,7 @@ const toRows = (
     slug: s.slug,
     rank: s.ranks[key],
     value: value(s),
-    tierLabel: s.tierLabel,
+    band: s.band,
   }));
 
 export function toRankingsModel(report: Report): RankingsModel {
@@ -274,8 +267,7 @@ export interface StateModel {
   slug: string;
   score: {
     total: number | null;
-    tierLabel: TierLabel | null;
-    band: Band | null;
+    band: ScoreBand | null;
     policy: number | null;
     access: number | null;
     participation: number | null;
@@ -369,7 +361,6 @@ export function toStateModel(
     slug: summary.slug,
     score: {
       total: summary.total,
-      tierLabel: summary.tierLabel,
       band: summary.band,
       policy: num(score.policy),
       access: num(score.access),
@@ -450,7 +441,6 @@ export function toNationalModel(report: Report) {
   const national = readNational(report.data);
   return {
     averageScore: national.averageScore,
-    bandCounts: national.bandCounts,
     access: national.access,
     accessSeries: Object.entries(national.accessByYear).map(
       ([year, value]) => ({year, label: formatYear(year), value}),

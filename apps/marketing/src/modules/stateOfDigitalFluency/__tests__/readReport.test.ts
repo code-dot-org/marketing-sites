@@ -1,3 +1,4 @@
+import {scoreBand} from '../constants';
 import {
   formatChange,
   formatPercent,
@@ -33,6 +34,37 @@ describe('readReport', () => {
     expect(formatChange(0)).toBeNull();
     expect(formatChange(2.1, '%')).toBe('+2.1%');
     expect(formatChange(-1, ' pts')).toBe('-1.0 pts');
+  });
+
+  it('bands scores by 20s, a boundary going up', () => {
+    expect(scoreBand(null)).toBeNull();
+    expect(
+      [0, 19.9, 20, 39.9, 40, 60, 79.9, 80, 100].map(s => scoreBand(s)?.band),
+    ).toEqual([
+      '0-20',
+      '0-20',
+      '20-40',
+      '20-40',
+      '40-60',
+      '60-80',
+      '60-80',
+      '80-100',
+      '80-100',
+    ]);
+  });
+
+  it('bands and counts states from their scores, not the stored band', () => {
+    // The fixture still stores the old three bands; they're ignored.
+    const data = clone();
+    data.states[0].score = {...data.states[0].score!, total: 40};
+    const overview = toOverviewModel(reportFrom(data));
+    const scored = data.states.filter(s => s.score?.total != null).length;
+
+    expect(overview.regions[0].band).toBe('40-60');
+    expect(toRankingsModel(reportFrom(data)).score[0].band).toBe('80-100');
+    expect(
+      Object.values(overview.stats.bandCounts).reduce((a, b) => a + b, 0),
+    ).toBe(scored);
   });
 
   it('ignores unknown fields', () => {
@@ -123,7 +155,6 @@ describe('readReport', () => {
         'postal',
         'ranks',
         'slug',
-        'tierLabel',
         'total',
       ].sort(),
     );

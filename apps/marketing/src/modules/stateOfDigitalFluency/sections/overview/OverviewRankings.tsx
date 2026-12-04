@@ -1,20 +1,18 @@
 import Box from '@mui/material/Box';
 
 import {Paragraph} from '@/components/dataDisplay/brandComponents';
-import {CODEAI} from '@/components/dataDisplay/codeaiColors';
 import FlexColumns from '@/components/dataDisplay/layout/FlexColumns';
 
-import {SCORE_FORMULA, TIER_COLORS} from '../../constants';
+import {
+  bandFill,
+  METRIC_COLORS,
+  SCORE_BANDS,
+  SCORE_FORMULA,
+} from '../../constants';
 import {RANKINGS_ANCHOR} from '../../paths';
-import {type RankingsModel, type RankRow, tierColor} from '../../readReport';
+import type {RankingsModel, RankRow} from '../../readReport';
 import {PanelHeading, ReportPanel, ReportSection} from '../common';
 import RankList from '../rankings/RankList';
-
-const TIER_LEGEND = [
-  {label: 'Transformative', range: '81–100', color: TIER_COLORS.Transformative},
-  {label: 'Developing', range: '51–80', color: TIER_COLORS.Developing},
-  {label: 'Emerging', range: '0–50', color: TIER_COLORS.Emerging},
-];
 
 /** States per column in the two-column score ranking. */
 const SCORE_COLUMN_LENGTH = 25;
@@ -28,11 +26,11 @@ const twoColumns = {
   alignItems: 'flex-start',
 } as const;
 
-function TierLegend() {
+function BandLegend() {
   return (
     <Box
       component="ul"
-      aria-label="Tiers"
+      aria-label="Score bands"
       sx={{
         listStyle: 'none',
         p: 0,
@@ -43,10 +41,10 @@ function TierLegend() {
         gap: 3,
       }}
     >
-      {TIER_LEGEND.map(t => (
+      {SCORE_BANDS.map(b => (
         <Box
           component="li"
-          key={t.label}
+          key={b.band}
           sx={{display: 'flex', alignItems: 'center', gap: 1}}
         >
           <Box
@@ -55,11 +53,11 @@ function TierLegend() {
               width: 12,
               height: 12,
               borderRadius: '50%',
-              background: t.color,
+              background: b.fill,
             }}
           />
           <Paragraph visualAppearance="text-sm" removeMarginBottom>
-            <strong>{t.label}</strong>: {t.range}
+            {b.label}
           </Paragraph>
         </Box>
       ))}
@@ -108,7 +106,7 @@ export default function OverviewRankings({
         intro={SCORE_FORMULA}
         introSize="regular"
       >
-        <TierLegend />
+        <BandLegend />
         <ReportPanel bordered>
           <FlexColumns {...twoColumns}>
             {scoreColumns.map((rows, i) => (
@@ -121,7 +119,7 @@ export default function OverviewRankings({
                 rows={rows}
                 max={scoreMax}
                 format={formatScore}
-                color={row => tierColor(row.tierLabel)}
+                color={row => bandFill(row.band)}
                 locale={locale}
               />
             ))}
@@ -144,7 +142,7 @@ export default function OverviewRankings({
               label="States ranked by high school access"
               rows={rankings.access}
               format={v => `${v.toFixed(0)}%`}
-              color={() => CODEAI.bluePrimary}
+              color={() => METRIC_COLORS.access}
               locale={locale}
             />
           </ReportPanel>
@@ -157,7 +155,7 @@ export default function OverviewRankings({
               label="States ranked by high school participation"
               rows={rankings.participation}
               format={v => `${v.toFixed(1)}%`}
-              color={() => CODEAI.purplePrimary}
+              color={() => METRIC_COLORS.participation}
               locale={locale}
             />
           </ReportPanel>

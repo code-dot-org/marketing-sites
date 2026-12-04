@@ -14,8 +14,7 @@ import {
   CODE_ORG_TEXT_FONT_STACK,
 } from '@/themes/code.org/typography/fontStack';
 
-import {REPORT_TITLE} from '../../constants';
-import type {TierLabel} from '../../types';
+import {REPORT_TITLE, SCORE_BANDS, scoreBand} from '../../constants';
 
 import styles from './print.module.scss';
 
@@ -26,30 +25,12 @@ export const MUTED = CODEAI.gray6;
 export const PURPLE_BG = '#EEEDF9';
 
 /**
- * Each tier's hero gradient stops: the tier colour, easing to a lighter
- * shade. Purple stops short of Purple Mid so white text keeps AA.
+ * The score heroes' colours: the score band's fill, solid (a brand gradient
+ * can't start at Purple Dark), with text that reads on it.
  */
-export const TIER_GRADIENT_STOPS: Record<TierLabel, [string, string]> = {
-  Transformative: [CODEAI.purplePrimary, '#6A61D8'],
-  Developing: [CODEAI.bluePrimary, CODEAI.blueMid],
-  Emerging: [CODEAI.orangePrimary, CODEAI.orangeMid],
-};
-
-export const TIER_GRADIENTS = Object.fromEntries(
-  Object.entries(TIER_GRADIENT_STOPS).map(([tier, [from, to]]) => [
-    tier,
-    `linear-gradient(180deg, ${from} 0%, ${from} 60%, ${to} 100%)`,
-  ]),
-) as Record<TierLabel, string>;
-
-/**
- * Text on a tier gradient. The prototype uses white throughout, but white on
- * the orange and blue tiers is 3.1:1, under AA; ink there is 6:1.
- */
-export const TIER_GRADIENT_TEXT: Record<TierLabel, string> = {
-  Transformative: CODEAI.white,
-  Developing: CODEAI.gray9,
-  Emerging: CODEAI.gray9,
+export const bandHero = (total: number | null) => {
+  const band = scoreBand(total) ?? SCORE_BANDS[0];
+  return {background: band.fill, color: band.text};
 };
 
 export const displayFont = {fontFamily: CODE_ORG_DISPLAY_FONT_STACK};

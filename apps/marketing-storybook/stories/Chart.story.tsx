@@ -2,6 +2,7 @@ import Pie from '@/components/dataDisplay/chart/Pie';
 import RankedBars from '@/components/dataDisplay/chart/RankedBars';
 import YearBars from '@/components/dataDisplay/chart/YearBars';
 import {CODEAI} from '@/components/dataDisplay/codeaiColors';
+import {GENDER_COLORS} from '@/modules/stateOfDigitalFluency/constants';
 import type {Meta, StoryObj} from '@storybook/nextjs-vite';
 import {expect, userEvent, within} from 'storybook/test';
 
@@ -184,7 +185,7 @@ export const PieSmallSlice: Story = {
     const fills = Array.from(canvasElement.querySelectorAll('svg path')).map(
       p => p.getAttribute('fill'),
     );
-    await expect(fills).toContain(CODEAI.bluePrimary);
+    await expect(fills).toContain(GENDER_COLORS.other);
   },
 };
 
@@ -203,7 +204,7 @@ export const PieNotReported: Story = {
     const fills = Array.from(canvasElement.querySelectorAll('svg path')).map(
       p => p.getAttribute('fill'),
     );
-    await expect(fills).not.toContain(CODEAI.bluePrimary);
+    await expect(fills).not.toContain(GENDER_COLORS.other);
   },
 };
 

@@ -1,6 +1,5 @@
 import Box from '@mui/material/Box';
 
-import Badge from '@/components/contentful/badge/Badge';
 import {SectionBackgroundProvider} from '@/components/contentful/section/SectionBackgroundContext';
 import {
   CustomText,
@@ -109,16 +108,6 @@ function ScoreContentScreen({
                     out of 100
                   </Paragraph>
                 </>
-              )}
-              {score.tierLabel && (
-                <Box sx={{mt: 2}}>
-                  <Badge
-                    text={score.tierLabel}
-                    color="purple"
-                    size="medium"
-                    appearance="light"
-                  />
-                </Box>
               )}
               {change && (
                 <Paragraph

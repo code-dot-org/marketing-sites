@@ -1,9 +1,15 @@
 import Box from '@mui/material/Box';
+import {createTheme} from '@mui/material/styles';
 import type {ReactNode} from 'react';
 
 import type {BrandColor} from '@/components/common/colors';
+import {SCALE_DISPLAY} from '@/themes/code.org/typography/tokens';
 
 import {CustomText, Paragraph} from '../brandComponents';
+
+// A plain media query (not a theme callback) so server components can pass
+// it; the same mobile breakpoint Custom Text steps down at.
+const MOBILE = createTheme().breakpoints.down('sm');
 
 export interface StatProps {
   /** A `\n` sets where the label breaks. */
@@ -17,10 +23,11 @@ export interface StatProps {
   delta?: string | null;
   emptyLabel: string;
   /**
-   * `medium` (48px) for rows of smaller figures; `print` for the printable
-   * report.
+   * `medium` (48px) for rows of smaller figures; `responsive` is the default
+   * size stepping down to 48px on mobile, like the Studio statistics row;
+   * `print` for the printable report.
    */
-  size?: 'default' | 'medium' | 'print';
+  size?: 'default' | 'medium' | 'responsive' | 'print';
   /**
    * `centered` follows the Studio "Statistics - centered no subtext"
    * patterns: centred, with an Overline label.
@@ -54,6 +61,7 @@ export default function Stat({
   const fontSize = {
     default: undefined,
     medium: undefined,
+    responsive: undefined,
     print: 1.25,
   }[size];
   const formatted =
@@ -73,7 +81,18 @@ export default function Stat({
       }}
     >
       {/* The group's name reads the figure once. */}
-      <Box aria-hidden>
+      <Box
+        aria-hidden
+        sx={
+          size === 'responsive'
+            ? {
+                [MOBILE]: {
+                  '& .stat-value': {fontSize: SCALE_DISPLAY.lg.fontSize},
+                },
+              }
+            : undefined
+        }
+      >
         {value == null ? (
           <Paragraph
             visualAppearance={isPrint ? 'text-sm' : 'text-lg'}
@@ -87,6 +106,7 @@ export default function Stat({
           <CustomText
             type="statistic"
             htmlTag="p"
+            className="stat-value"
             color={color}
             textSize={size === 'medium' ? 'lg' : undefined}
             fontSize={fontSize}

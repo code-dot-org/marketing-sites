@@ -3,8 +3,13 @@ import Box from '@mui/material/Box';
 import {CODEAI} from '@/components/dataDisplay/codeaiColors';
 import {visuallyHidden} from '@/components/dataDisplay/visuallyHidden';
 
-import {NOT_REPORTED, TIER_COLORS} from '../../constants';
-import {type RankRow, tierColor} from '../../readReport';
+import {
+  bandFill,
+  HIGHLIGHT_OUTLINE,
+  NOT_REPORTED,
+  SCORE_BANDS,
+} from '../../constants';
+import type {RankRow} from '../../readReport';
 
 import {INK, MUTED} from './PrintLayout';
 
@@ -17,8 +22,18 @@ const rowLabel = (row: RankRow) =>
 /** Bars scale to the largest value, as in the prototype. */
 const maxOf = (rows: RankRow[]) => Math.max(0, ...rows.map(r => r.value ?? 0));
 
-/** The ranking pages' key: tier colours and the national-average line. */
-export function RankChartKey() {
+/**
+ * The ranking pages' key: score band colours (score chart only) and the
+ * national-average line. Name the line when the chart isn't the score, so it
+ * isn't read as the score's average.
+ */
+export function RankChartKey({
+  nationalLabel = 'National avg',
+  bands = true,
+}: {
+  nationalLabel?: string;
+  bands?: boolean;
+}) {
   const item = {display: 'flex', alignItems: 'center', gap: '4px'};
   return (
     <Box
@@ -30,34 +45,25 @@ export function RankChartKey() {
         m: 0,
         display: 'flex',
         flexWrap: 'wrap',
+        justifyContent: 'center',
         gap: '14px',
         alignItems: 'center',
         fontSize: '10px',
       }}
     >
-      <Box
-        component="li"
-        sx={{
-          fontWeight: 700,
-          color: MUTED,
-          textTransform: 'uppercase',
-          letterSpacing: '.04em',
-        }}
-      >
-        Tier:
-      </Box>
-      {(Object.keys(TIER_COLORS) as (keyof typeof TIER_COLORS)[]).map(tier => (
-        <Box component="li" key={tier} sx={item}>
+      {bands && <li>Index score:</li>}
+      {(bands ? SCORE_BANDS : []).map(b => (
+        <Box component="li" key={b.band} sx={item}>
           <Box
             aria-hidden
             sx={{
               width: 10,
               height: 10,
               borderRadius: '1px',
-              background: TIER_COLORS[tier],
+              background: b.fill,
             }}
           />
-          {tier}
+          {b.label}
         </Box>
       ))}
       <Box component="li" sx={item}>
@@ -65,15 +71,15 @@ export function RankChartKey() {
           aria-hidden
           sx={{width: 14, borderTop: `1.5px dashed ${NATIONAL_LINE_COLOR}`}}
         />
-        National avg
+        {nationalLabel}
       </Box>
     </Box>
   );
 }
 
 /**
- * The full-page ranking: every state on one row, bar coloured by score tier,
- * this state enlarged and ringed, a dashed national-average line.
+ * The full-page ranking: every state on one row, bar coloured by score band,
+ * this state enlarged and outlined, a dashed national-average line.
  */
 export function RankChart({
   label,
@@ -82,6 +88,7 @@ export function RankChart({
   national,
   format,
   rowHeight = 14,
+  color: barColor,
 }: {
   label: string;
   rows: RankRow[];
@@ -89,6 +96,8 @@ export function RankChart({
   national: number | null;
   format: (v: number) => string;
   rowHeight?: number;
+  /** One colour for every bar; else each state's score band. */
+  color?: string;
 }) {
   const max = maxOf(rows);
   const nationalPct =
@@ -109,7 +118,7 @@ export function RankChart({
       >
         {rows.map(row => {
           const featured = row.postal === postal;
-          const color = tierColor(row.tierLabel);
+          const color = barColor ?? bandFill(row.band);
           const pct =
             row.value == null || max <= 0 ? 0 : (row.value / max) * 100;
           const barHeight = featured
@@ -168,9 +177,9 @@ export function RankChart({
                     width: `${pct}%`,
                     background: color,
                     borderRadius: 'inherit',
-                    opacity: featured ? 1 : 0.75,
+                    // The state's bar keeps its colour and gets an outline.
                     ...(featured && {
-                      boxShadow: `0 0 0 2px #fff, 0 0 0 3px ${color}`,
+                      outline: `2px solid ${HIGHLIGHT_OUTLINE}`,
                     }),
                   }}
                 />
@@ -200,14 +209,8 @@ export function RankChart({
   );
 }
 
-/** The rankings page's bar fills, as in the prototype. */
-export const COMPACT_BAR_FILLS = {
-  score: `linear-gradient(90deg, ${CODEAI.orangePrimary} 0%, ${CODEAI.bluePrimary} 50%, ${CODEAI.purplePrimary} 100%)`,
-  access: '#2D3E6B',
-  participation: '#5A8AD4',
-} as const;
-
-/** A compact ranking column for the national rankings page. */
+/** A compact ranking column for the national rankings page. `fill` is one
+ * colour, or a colour per row (the score list takes each state's band). */
 export function CompactRankList({
   label,
   rows,
@@ -219,7 +222,7 @@ export function CompactRankList({
   label: string;
   rows: RankRow[];
   postal: string;
-  fill: string;
+  fill: string | ((row: RankRow) => string);
   format: (v: number) => string;
   rowHeight: number;
 }) {
@@ -233,6 +236,7 @@ export function CompactRankList({
       {rows.map(row => {
         const featured = row.postal === postal;
         const pct = row.value == null || max <= 0 ? 0 : (row.value / max) * 100;
+        const barFill = typeof fill === 'string' ? fill : fill(row);
         return (
           <Box
             component="li"
@@ -262,7 +266,17 @@ export function CompactRankList({
                 overflow: 'hidden',
               }}
             >
-              <Box sx={{height: '100%', width: `${pct}%`, background: fill}} />
+              <Box
+                sx={{
+                  height: '100%',
+                  width: `${pct}%`,
+                  background: barFill,
+                  ...(featured && {
+                    outline: `2px solid ${HIGHLIGHT_OUTLINE}`,
+                    outlineOffset: -2,
+                  }),
+                }}
+              />
             </Box>
             <Box
               component="span"

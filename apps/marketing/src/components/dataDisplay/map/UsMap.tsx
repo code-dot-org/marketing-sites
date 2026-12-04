@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
 import type {CSSProperties} from 'react';
 
-import {CODEAI, shade} from '../codeaiColors';
+import {CODEAI, readableOn, shade} from '../codeaiColors';
 import DataTable, {type DataTableColumn} from '../table/DataTable';
 import {visuallyHidden} from '../visuallyHidden';
 
@@ -22,6 +22,8 @@ export interface MapRegion {
 
 export interface MapLegendItem {
   label: string;
+  /** Secondary text after the label, in gray (e.g. a count). */
+  detail?: string;
   /** `null` is plain gray. */
   fill: string | null;
 }
@@ -38,11 +40,14 @@ export interface UsMapProps {
 const NO_FILL = CODEAI.gray3;
 const NO_FILL_HOVER = CODEAI.gray4;
 
-/** Hover shading for a region, read by the map's hover styles. */
-const hoverStyle = (fill: string | null) =>
-  ({
-    '--region-hover': fill ? shade(fill) : NO_FILL_HOVER,
-  }) as CSSProperties;
+/** Hover shading and a focus outline that reads on it, for the map's styles. */
+const hoverStyle = (fill: string | null) => {
+  const hover = fill ? shade(fill) : NO_FILL_HOVER;
+  return {
+    '--region-hover': hover,
+    '--region-focus': readableOn(hover),
+  } as CSSProperties;
+};
 
 /**
  * A server-rendered US map: one SVG link per state and DC (with a callout
@@ -133,7 +138,7 @@ export default function UsMap({
           p: 0,
           display: 'flex',
           flexWrap: 'wrap',
-          gap: 2,
+          gap: 3,
           typography: 'body4',
         }}
       >
@@ -154,6 +159,11 @@ export default function UsMap({
               }}
             />
             {item.label}
+            {item.detail && (
+              <Box component="span" sx={{color: CODEAI.gray6}}>
+                {item.detail}
+              </Box>
+            )}
           </Box>
         ))}
       </Box>
@@ -188,7 +198,7 @@ const mapStyles = {
   '& a:focus': {outline: 'none'},
   '& a:focus-visible .region': {
     fill: 'var(--region-hover)',
-    stroke: CODEAI.purpleDark,
+    stroke: 'var(--region-focus)',
     strokeWidth: 3.5,
   },
   '@media (prefers-reduced-motion: reduce)': {

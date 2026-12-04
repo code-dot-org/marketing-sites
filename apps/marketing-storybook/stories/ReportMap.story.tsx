@@ -58,7 +58,7 @@ export const KeyboardFocus: Story = {
     await expect(document.activeElement).toBe(alabama);
     await expect(alabama).toHaveAttribute(
       'aria-label',
-      'Alabama, score 38.1, 0 – 50',
+      'Alabama, score 38.1, 20 – 40',
     );
     await expect(args.onActiveChange).toHaveBeenLastCalledWith('AL');
 
@@ -79,7 +79,7 @@ export const DcCallout: Story = {
     await expect(callout.querySelector('circle')).not.toBeNull();
     await expect(callout).toHaveAttribute(
       'aria-label',
-      'District of Columbia, score 87.6, 81 – 100',
+      'District of Columbia, score 87.6, 80 – 100',
     );
     callout.focus();
     await expect(document.activeElement).toBe(callout);

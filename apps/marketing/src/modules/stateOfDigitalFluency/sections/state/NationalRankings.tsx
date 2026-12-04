@@ -8,29 +8,21 @@ import RankedBars from '@/components/dataDisplay/chart/RankedBars';
 import FlexColumns from '@/components/dataDisplay/layout/FlexColumns';
 
 import {
+  bandFill,
+  HIGHLIGHT_OUTLINE,
+  METRIC_COLORS,
   NATIONAL_MARKER_COLOR,
   NOT_REPORTED,
-  TIER_COLORS,
+  SCORE_BANDS,
 } from '../../constants';
-import {
-  formatRank,
-  type RankRow,
-  type StateModel,
-  tierColor,
-} from '../../readReport';
+import {formatRank, type RankRow, type StateModel} from '../../readReport';
 import {PanelHeading, ReportPanel} from '../common';
-
-const LEGEND = [
-  {label: 'Transformative', color: TIER_COLORS.Transformative},
-  {label: 'Developing', color: TIER_COLORS.Developing},
-  {label: 'Emerging', color: TIER_COLORS.Emerging},
-];
 
 export const nationalRankingsTitle = (name: string) =>
   `Where ${name} Ranks Nationally`;
 
-/** The tier colors and the national-average line, as a list. */
-export function TierLegend({size = 'default'}: {size?: 'default' | 'print'}) {
+/** The score band colors and the national-average line, as a list. */
+export function BandLegend({size = 'default'}: {size?: 'default' | 'print'}) {
   return (
     <Box
       component="ul"
@@ -46,10 +38,20 @@ export function TierLegend({size = 'default'}: {size?: 'default' | 'print'}) {
         rowGap: 1,
       }}
     >
-      {LEGEND.map(item => (
+      {/* Every chart's bars take the state's score band, so say so. */}
+      <Box component="li">
+        <Paragraph
+          visualAppearance={size === 'print' ? 'text-xs' : 'text-sm'}
+          isStrong
+          removeMarginBottom
+        >
+          Index score:
+        </Paragraph>
+      </Box>
+      {SCORE_BANDS.map(item => (
         <Box
           component="li"
-          key={item.label}
+          key={item.band}
           sx={{display: 'flex', alignItems: 'center', gap: 1}}
         >
           <Box
@@ -58,7 +60,7 @@ export function TierLegend({size = 'default'}: {size?: 'default' | 'print'}) {
               width: 12,
               height: 12,
               borderRadius: '2px',
-              background: item.color,
+              background: item.fill,
             }}
           />
           <Paragraph
@@ -98,6 +100,7 @@ function Chart({
   size,
   width,
   rightMargin,
+  color,
   bare = false,
 }: {
   heading: string;
@@ -112,6 +115,8 @@ function Chart({
   size: 'default' | 'print';
   width?: number;
   rightMargin?: number;
+  /** One colour for every bar; else each state's score band. */
+  color?: string;
   /** Without its own panel, for charts that share one. */
   bare?: boolean;
 }) {
@@ -137,6 +142,8 @@ function Chart({
         valueFormat={valueFormat}
         emptyLabel={NOT_REPORTED}
         highlightKey={postal}
+        // The state's bar keeps its colour and gets an outline.
+        highlightOutline={HIGHLIGHT_OUTLINE}
         reference={{value: referenceValue, label: 'National average'}}
         interactive={interactive}
         size={size}
@@ -146,7 +153,7 @@ function Chart({
           key: r.postal,
           label: r.postal,
           value: r.value,
-          color: tierColor(r.tierLabel),
+          color: color ?? bandFill(r.band),
         }))}
       />
     </>
@@ -187,7 +194,7 @@ export default function NationalRankings({
 
   return (
     <Box sx={{display: 'flex', flexDirection: 'column', gap: 4}}>
-      <TierLegend size={size} />
+      <BandLegend size={size} />
       <Chart
         heading="Digital Fluency Index Score"
         rank={rankings.ranks.score}
@@ -218,6 +225,7 @@ export default function NationalRankings({
             rows={rankings.access}
             postal={model.postal}
             valueHeading="Access"
+            color={METRIC_COLORS.access}
             valueFormat={{digits: 0, suffix: '%'}}
             interactive={interactive}
             size={size}
@@ -238,6 +246,7 @@ export default function NationalRankings({
             rows={rankings.participation}
             postal={model.postal}
             valueHeading="Participation"
+            color={METRIC_COLORS.participation}
             valueFormat={{digits: 1, suffix: '%'}}
             interactive={interactive}
             size={size}

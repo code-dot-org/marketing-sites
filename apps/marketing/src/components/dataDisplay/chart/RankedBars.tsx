@@ -21,6 +21,8 @@ export interface RankedBarsProps {
   /** Already in display order. */
   items: RankedBarItem[];
   highlightKey?: string;
+  /** Outline the highlighted bar in this colour instead of fading the rest. */
+  highlightOutline?: string;
   /** Dashed marker, e.g. the national average. */
   reference?: {value: number | null; label: string};
   labelHeading: string;
@@ -49,6 +51,7 @@ export default function RankedBars({
   title,
   items,
   highlightKey,
+  highlightOutline,
   reference,
   labelHeading,
   valueHeading,
@@ -98,6 +101,12 @@ export default function RankedBars({
         enableKeyboardNavigation={interactive}
         disableAxisListener={!interactive}
         slots={interactive ? undefined : {tooltip: NoTooltip}}
+        slotProps={{
+          bar: ({dataIndex}) =>
+            highlightOutline && items[dataIndex]?.key === highlightKey
+              ? {stroke: highlightOutline, strokeWidth: 2}
+              : {},
+        }}
         yAxis={[
           {
             scaleType: 'band',
@@ -111,7 +120,8 @@ export default function RankedBars({
               type: 'ordinal',
               values: items.map(i => i.key),
               colors: items.map(i =>
-                !highlightKey || i.key === highlightKey
+                // An outlined highlight leaves every bar at full colour.
+                !highlightKey || highlightOutline || i.key === highlightKey
                   ? i.color
                   : `${i.color}${DIMMED_ALPHA}`,
               ),

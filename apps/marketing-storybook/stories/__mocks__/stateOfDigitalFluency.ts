@@ -8,10 +8,10 @@ import type {MapTooltip} from '@/components/dataDisplay/map/UsMapInteractive';
 import type {ScaleGroup} from '@/components/dataDisplay/scale/Scale';
 import fixture from '@/modules/stateOfDigitalFluency/__tests__/fixtures/reportData.json';
 import {
-  BAND_FILLS,
-  BANDS,
+  bandFill,
   GENDER_COLORS,
   NOT_REPORTED,
+  SCORE_BANDS,
   TIER_LABELS,
   TIER_BADGES,
   TIER_SEGMENTS,
@@ -19,7 +19,6 @@ import {
 import {statePath} from '@/modules/stateOfDigitalFluency/paths';
 import {
   formatScore,
-  tierColor,
   toOverviewModel,
   toRankingsModel,
   toStateModel,
@@ -63,7 +62,7 @@ export const rankedScoreItems: RankedBarItem[] = rankings.score.map(r => ({
   key: r.postal,
   label: r.postal,
   value: r.value,
-  color: tierColor(r.tierLabel),
+  color: bandFill(r.band),
 }));
 
 export const nationalAverageScore = overview.stats.averageScore;
@@ -119,13 +118,13 @@ export const policyScaleGroups = (model: StateModel): ScaleGroup[] =>
   }));
 
 const bandLabel = (band: string | null) =>
-  BANDS.find(b => b.band === band)?.label ?? NOT_REPORTED;
+  SCORE_BANDS.find(b => b.band === band)?.label ?? NOT_REPORTED;
 
 export const mapRegions: MapRegion[] = overview.regions.map(r => ({
   code: r.postal,
   name: r.name,
   label: `${r.name}, score ${formatScore(r.total)}, ${bandLabel(r.band)}`,
-  fill: r.band ? BAND_FILLS[r.band] : null,
+  fill: r.band ? bandFill(r.band) : null,
   href: statePath(r.slug, 'en-US'),
   cells: {
     name: r.name,
@@ -135,7 +134,7 @@ export const mapRegions: MapRegion[] = overview.regions.map(r => ({
 }));
 
 export const mapLegend = [
-  ...BANDS.map(b => ({label: b.label, fill: b.fill})),
+  ...SCORE_BANDS.map(b => ({label: b.label, fill: b.fill})),
   {label: NOT_REPORTED, fill: null},
 ];
 

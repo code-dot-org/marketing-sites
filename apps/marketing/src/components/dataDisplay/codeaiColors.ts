@@ -58,3 +58,25 @@ export const shade = (hex: string, amount = 0.2) =>
         .padStart(2, '0'),
     )
     .join('')}`;
+
+const channel = (hex: string, i: number) => {
+  const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+  return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+};
+
+const luminance = (hex: string) =>
+  0.2126 * channel(hex, 0) +
+  0.7152 * channel(hex, 1) +
+  0.0722 * channel(hex, 2);
+
+/** The WCAG contrast ratio of two hex colors. */
+export const contrastRatio = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+/** Black or white, whichever reads better on a hex color. */
+export const readableOn = (hex: string) =>
+  contrastRatio(CODEAI.black, hex) >= contrastRatio(CODEAI.white, hex)
+    ? CODEAI.black
+    : CODEAI.white;
