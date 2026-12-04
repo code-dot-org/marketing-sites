@@ -1815,7 +1815,7 @@ __metadata:
     "@applitools/eyes-playwright": "npm:^1.36.3"
     "@code-dot-org/component-library": "workspace:*"
     "@code-dot-org/fonts": "workspace:*"
-    "@contentful/experiences-sdk-react": "npm:^4.0.1"
+    "@contentful/experiences-sdk-react": "npm:^4.0.2"
     "@contentful/rich-text-html-renderer": "npm:^17.2.2"
     "@contentful/rich-text-plain-text-renderer": "npm:^17.2.1"
     "@emotion/cache": "npm:^11.14.0"
@@ -1935,83 +1935,83 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@contentful/experiences-components-react@npm:4.0.1":
-  version: 4.0.1
-  resolution: "@contentful/experiences-components-react@npm:4.0.1"
+"@contentful/experiences-components-react@npm:4.0.2":
+  version: 4.0.2
+  resolution: "@contentful/experiences-components-react@npm:4.0.2"
   dependencies:
-    "@contentful/experiences-core": "npm:4.0.1"
+    "@contentful/experiences-core": "npm:4.0.2"
     "@contentful/rich-text-react-renderer": "npm:^16.2.2"
     postcss-import: "npm:^16.2.0"
     style-inject: "npm:^0.3.0"
   peerDependencies:
     react: ">=18.0.0"
     react-dom: ">=18.0.0"
-  checksum: 10c0/5bd1d5dcf3aa9fd725c3ae24893287d2b2d3d5244e2358ab45c18bc90928319d8f465bb8190ceb9487604ed57f7b79577a335da5a4140efd13a945ad725406f5
+  checksum: 10c0/243aa2eb368fa39e4d31ea6dbe0aeb48341238c50269de525f8594b5be7b85ad121d60b341bf257b6115cb8bef76f69212a293ffa91df505d405c0e44f15f76a
   languageName: node
   linkType: hard
 
-"@contentful/experiences-core@npm:4.0.1":
-  version: 4.0.1
-  resolution: "@contentful/experiences-core@npm:4.0.1"
+"@contentful/experiences-core@npm:4.0.2":
+  version: 4.0.2
+  resolution: "@contentful/experiences-core@npm:4.0.2"
   dependencies:
-    "@contentful/experiences-validators": "npm:4.0.1"
+    "@contentful/experiences-validators": "npm:4.0.2"
     "@contentful/rich-text-types": "npm:^17.2.7"
     lodash.clonedeep: "npm:^4.5.0"
     md5: "npm:2.3.0"
-    zustand: "npm:^5.0.15"
+    zustand: "npm:^5.0.16"
   peerDependencies:
     contentful: ">=10.6.0"
-  checksum: 10c0/1908f2c9253a24880b0777d1c30a3dfb568cd6d3d6d8fb314770386c83c9edd3deaa04a57df6cceb20b407539bffc48b0d4ae90c97eb6c2f3307a4765bebc633
+  checksum: 10c0/91a26564ca5d0ffee021f6f482dd2f93cd5033db0b5ad30a5ae79e708e7eba92a14d13c69348ee0a29aab2ecd91669837a6bbef3f3b4a53664b8a199485a1bb7
   languageName: node
   linkType: hard
 
-"@contentful/experiences-sdk-react@npm:^4.0.1":
-  version: 4.0.1
-  resolution: "@contentful/experiences-sdk-react@npm:4.0.1"
+"@contentful/experiences-sdk-react@npm:^4.0.2":
+  version: 4.0.2
+  resolution: "@contentful/experiences-sdk-react@npm:4.0.2"
   dependencies:
-    "@contentful/experiences-components-react": "npm:4.0.1"
-    "@contentful/experiences-core": "npm:4.0.1"
-    "@contentful/experiences-validators": "npm:4.0.1"
-    "@contentful/experiences-visual-editor-react": "npm:4.0.1"
+    "@contentful/experiences-components-react": "npm:4.0.2"
+    "@contentful/experiences-core": "npm:4.0.2"
+    "@contentful/experiences-validators": "npm:4.0.2"
+    "@contentful/experiences-visual-editor-react": "npm:4.0.2"
     "@contentful/rich-text-types": "npm:^17.2.7"
     csstype: "npm:^3.2.3"
-    immer: "npm:^11.1.21"
+    immer: "npm:^11.2.9"
     md5: "npm:^2.3.0"
     style-inject: "npm:^0.3.0"
   peerDependencies:
     contentful: ">=10.6.0"
     react: ">=18.0.0"
     react-dom: ">=18.0.0"
-  checksum: 10c0/f40586e839d6d4e44484feb68611da294bbfdec5bbd7bb28228df66a55abe9c494b517d1eba7b41ef33357e1a2d93e0c613dc4677898cef1ab6d68d41b0c038d
+  checksum: 10c0/61e1b3c72c605bed0498dc75b384bf0a8d6704d69b86604b8b51a1e52a2a75fa93d2a101f632d100db58a8f4a6d17ffc06d027df88eaf5211741c1505970e0f2
   languageName: node
   linkType: hard
 
-"@contentful/experiences-validators@npm:4.0.1":
-  version: 4.0.1
-  resolution: "@contentful/experiences-validators@npm:4.0.1"
+"@contentful/experiences-validators@npm:4.0.2":
+  version: 4.0.2
+  resolution: "@contentful/experiences-validators@npm:4.0.2"
   dependencies:
-    zod: "npm:^4.4.3"
-  checksum: 10c0/8bd3efac429b6263913b818fd5369aabcf3418845fbdb2d1d05a4e4c5ae38b4ba5d837e6790188f7409cb07a8a9361dd6fc31620fc8e941abba0e632f2efa90a
+    zod: "npm:^4.6.7"
+  checksum: 10c0/93e5b969ee5f90c52abd0a3878c9835548e331289df9411f36c21fe88c861cfeb03168727ff581a28807a2b3d4962b06d439cfb2e082bf4260d51c084eeefbb1
   languageName: node
   linkType: hard
 
-"@contentful/experiences-visual-editor-react@npm:4.0.1":
-  version: 4.0.1
-  resolution: "@contentful/experiences-visual-editor-react@npm:4.0.1"
+"@contentful/experiences-visual-editor-react@npm:4.0.2":
+  version: 4.0.2
+  resolution: "@contentful/experiences-visual-editor-react@npm:4.0.2"
   dependencies:
-    "@contentful/experiences-components-react": "npm:4.0.1"
-    "@contentful/experiences-core": "npm:4.0.1"
-    immer: "npm:^11.1.21"
+    "@contentful/experiences-components-react": "npm:4.0.2"
+    "@contentful/experiences-core": "npm:4.0.2"
+    immer: "npm:^11.2.9"
     lodash-es: "npm:^4.18.1"
     md5: "npm:^2.3.0"
     style-inject: "npm:^0.3.0"
     use-debounce: "npm:^10.1.1"
-    uuid: "npm:^14.0.2"
-    zustand: "npm:^5.0.15"
+    uuid: "npm:^14.0.3"
+    zustand: "npm:^5.0.16"
   peerDependencies:
     react: ">=18.0.0"
     react-dom: ">=18.0.0"
-  checksum: 10c0/838a34b6d4e44c5a6e26ebfad5ab42c71d6e6074afe9db93c3b1a1ccd4ba4ba29ceae2aeff1de238b06e85206542dbaa5b1842b138800b49c3c100f41d65e46e
+  checksum: 10c0/fbc54c8170f0822035e4201eaf54a5c59a06f75723a3bb45032b6810c6b04c3d73b61c68b44d4a807ec3685f1a73fb03ccc78cec680e13b3f53dafa3eb1a0cd0
   languageName: node
   linkType: hard
 
@@ -17413,10 +17413,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"immer@npm:^11.1.21":
-  version: 11.2.9
-  resolution: "immer@npm:11.2.9"
-  checksum: 10c0/fe64b10033aba3f89f778f0a28835c31f9ce28283f0b9a85245de3885442aea20ea8cf6bda7bca57f8159ff2c566ada6d9da9285461e120fe1587d335d648551
+"immer@npm:^11.2.9":
+  version: 11.2.14
+  resolution: "immer@npm:11.2.14"
+  checksum: 10c0/c9db7a7662ae3843f6b494783496b1d1888c3865c74773ce3f9f8a84a56a322b9b1539ffd99e647c9be64d0801f01c00226bc8118a31b336b43710c4e41b2751
   languageName: node
   linkType: hard
 
@@ -25866,7 +25866,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"uuid@npm:^14.0.2":
+"uuid@npm:^14.0.3":
   version: 14.0.3
   resolution: "uuid@npm:14.0.3"
   bin:
@@ -26957,16 +26957,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"zod@npm:^4.4.3":
+"zod@npm:^4.6.7":
   version: 4.6.7
   resolution: "zod@npm:4.6.7"
   checksum: 10c0/4ce2eb14034317b7254e347ca37b5ad591cf8333147030cf05b9b5d31692d45073f7f2747aa50cf8c6b29012194d2b22978cecc89969cf34a0d18e89d0ee7d7b
   languageName: node
   linkType: hard
 
-"zustand@npm:^5.0.15":
-  version: 5.0.16
-  resolution: "zustand@npm:5.0.16"
+"zustand@npm:^5.0.16":
+  version: 5.1.0
+  resolution: "zustand@npm:5.1.0"
   peerDependencies:
     "@types/react": ">=18.0.0"
     immer: ">=9.0.6"
@@ -26981,6 +26981,6 @@ __metadata:
       optional: true
     use-sync-external-store:
       optional: true
-  checksum: 10c0/af77e7a2ecaaddb61d74cc795ee1c1c6e59590130cea6ec461fca1c729e9a1f493946a768761be4042813546bf2cce1dfd25950fcd22ef2829eb395a29ceca63
+  checksum: 10c0/cde7f90e7eb1b8340046aafae12e73b027cb6ef05bdc7e5bc124c6928af50eacbbdaf09ad3c50123de309d4edadbb57dade5b979c089e5a9910ccaecb78405b0
   languageName: node
   linkType: hard
