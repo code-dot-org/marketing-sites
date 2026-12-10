@@ -32,9 +32,11 @@ const COMPONENTS: {
 /** Screen layout: header beside the score, then the components in a row. */
 function ScoreContentScreen({
   score,
+  reportDataHref,
   methodologyHref,
 }: {
   score: StateModel['score'];
+  reportDataHref: string;
   methodologyHref: string;
 }) {
   const change = formatChange(score.change, ' pts');
@@ -58,15 +60,26 @@ function ScoreContentScreen({
             Composite index tracking policy maturity, access, participation,
             momentum, and leadership commitment to Digital Sciences.
           </Paragraph>
-          <Link
-            removeMarginBottom
-            href={methodologyHref}
-            isLinkExternal={false}
-            icon="angle-right"
-            size="s"
-          >
-            How is this scored?
-          </Link>
+          <Box sx={{display: 'flex', flexWrap: 'wrap', columnGap: 4}}>
+            <Link
+              removeMarginBottom
+              href={reportDataHref}
+              isLinkExternal={false}
+              icon="angle-right"
+              size="s"
+            >
+              View the report data
+            </Link>
+            <Link
+              removeMarginBottom
+              href={methodologyHref}
+              isLinkExternal={false}
+              icon="angle-right"
+              size="s"
+            >
+              How the score works
+            </Link>
+          </Box>
         </Box>
         {/* A white card; the score is Purple Dark for every state. */}
         <Box>
@@ -145,14 +158,20 @@ function ScoreContentScreen({
 /** The score band on the state page, on Purple Dark like the overview's stats. */
 export default function ScoreHero({
   score,
+  reportDataHref,
   methodologyHref,
 }: {
   score: StateModel['score'];
+  reportDataHref: string;
   methodologyHref: string;
 }) {
   return (
     <Section background="purpleDark" padding="l">
-      <ScoreContentScreen score={score} methodologyHref={methodologyHref} />
+      <ScoreContentScreen
+        score={score}
+        reportDataHref={reportDataHref}
+        methodologyHref={methodologyHref}
+      />
     </Section>
   );
 }

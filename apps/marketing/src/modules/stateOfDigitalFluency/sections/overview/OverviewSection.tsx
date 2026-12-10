@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box';
 
-import {Link} from '@/components/dataDisplay/brandComponents';
+import {Button} from '@/components/dataDisplay/brandComponents';
 import UsMap from '@/components/dataDisplay/map/UsMap';
 import Stat from '@/components/dataDisplay/stat/Stat';
 import StatGroup from '@/components/dataDisplay/stat/StatGroup';
@@ -13,7 +13,12 @@ import {
   OVERVIEW_INTRO,
   SCORE_BANDS,
 } from '../../constants';
-import {MAP_ANCHOR, methodologyPath, statePath} from '../../paths';
+import {
+  MAP_ANCHOR,
+  methodologyPath,
+  reportDataPath,
+  statePath,
+} from '../../paths';
 import {
   formatPercent,
   formatRank,
@@ -160,16 +165,21 @@ export default function OverviewSection({
         <OverviewMapPanel
           map={map}
           footer={
-            <Box sx={{textAlign: 'left'}}>
-              <Link
+            <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 2}}>
+              <Button
+                color="purple"
+                type="primary"
+                href={reportDataPath(locale)}
+                text="View the report data"
+                iconRightName="angle-right"
+              />
+              <Button
+                color="purple"
+                type="secondary"
                 href={methodologyPath(locale)}
-                isLinkExternal={false}
-                icon="arrow-right"
-                size="s"
-                removeMarginBottom
-              >
-                How the score works
-              </Link>
+                text="How the score works"
+                iconRightName="angle-right"
+              />
             </Box>
           }
           national={{

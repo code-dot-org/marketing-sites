@@ -4,7 +4,13 @@ import {Link, Paragraph} from '@/components/dataDisplay/brandComponents';
 import FlexColumns from '@/components/dataDisplay/layout/FlexColumns';
 
 import {NOT_REPORTED, OVERVIEW_INTRO, REPORT_TITLE} from '../../constants';
-import {methodologyPath, overviewPath, printPath, statePath} from '../../paths';
+import {
+  methodologyPath,
+  overviewPath,
+  printPath,
+  reportDataPath,
+  statePath,
+} from '../../paths';
 import {formatRank, type StateModel} from '../../readReport';
 import {ReportFooter, ReportHero, ReportPanel, ReportSection} from '../common';
 
@@ -53,6 +59,7 @@ export default function StateSection({
 
       <ScoreHero
         score={model.score}
+        reportDataHref={reportDataPath(locale)}
         methodologyHref={methodologyPath(locale)}
       />
 

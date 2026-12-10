@@ -19,3 +19,6 @@ export const printPath = (slug: string, locale?: string) =>
 
 export const methodologyPath = (locale?: string) =>
   withLocale(`${REPORT_BASE_PATH}/methodology`, locale);
+
+export const reportDataPath = (locale?: string) =>
+  withLocale(`${REPORT_BASE_PATH}/report-data`, locale);
