@@ -315,10 +315,10 @@ export const HIGHLIGHTS = [
     body: 'State guidance emphasizes the technical aspects of AI literacy, including designing AI solutions. The state trained 63 educators from 35 districts to lead schoolwide AI initiatives.',
   },
   {
-    state: 'West Virginia',
-    tag: 'Graduation Requirement',
-    headline: 'First State to Name AI in Grad Rule',
-    body: 'The only state to adopt a CS graduation requirement in 2025, WV will also allow at least one foundational AI course to count. Its Department of Education is also among the few with a dedicated Digital Sciences coordinator.',
+    state: 'Alabama',
+    tag: 'Grad Requirement',
+    headline: 'First to Include AI in CS Grad Rule',
+    body: 'Alabama was the first state to be recognized as including AI in a computer science graduation requirement. Mississippi, Georgia, and North Carolina followed in that order through legislative efforts.',
   },
   {
     state: 'Tennessee',
