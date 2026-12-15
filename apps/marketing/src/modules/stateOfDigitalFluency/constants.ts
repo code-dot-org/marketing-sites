@@ -26,6 +26,16 @@ export const OVERVIEW_INTRO =
 
 export const NOT_REPORTED = 'Not reported';
 
+/** Policy team's published disclosures, verbatim; each ends with a link to the methodology. */
+export const ACCESS_CAVEAT =
+  "Access reflects CodeAI's 2026 course definitions, which include AI and cybersecurity courses and no longer require a minimum 20-hour coding seat-time. The school exclusion list was also updated this cycle to remove categories of non-schools (primarily juvenile detention centers and alternative learning centers) that had been counted in prior years.";
+export const PARTICIPATION_CAVEAT =
+  'Participation is based on the most recent data each state reported for each cycle; some states report a year behind. The set of reporting states varies year to year (37, 38, 40, 41, 42, and 40 reporting states for 2021 through 2026, respectively).';
+
+/** Shown in place of participation figures for states that did not report this cycle. */
+export const noParticipationStatement = (postal: string, name: string) =>
+  `${postal === 'DC' ? 'The District of Columbia' : name} did not provide student-level participation data for this report cycle.`;
+
 /** How the Digital Fluency Index Score adds up. */
 export const SCORE_FORMULA =
   'Policy (45) + Access Availability (12) + Participation (18) + Momentum (15) + Leadership (10)';

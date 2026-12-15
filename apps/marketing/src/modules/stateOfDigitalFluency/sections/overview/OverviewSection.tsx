@@ -7,10 +7,12 @@ import StatGroup from '@/components/dataDisplay/stat/StatGroup';
 import type {FileDownloadEntry} from '@/types/contentful/entries/FileDownload';
 
 import {
+  ACCESS_CAVEAT,
   bandFill,
   NATIONAL_SUMMARY_LABEL,
   NOT_REPORTED,
   OVERVIEW_INTRO,
+  PARTICIPATION_CAVEAT,
   SCORE_BANDS,
 } from '../../constants';
 import {
@@ -32,6 +34,9 @@ import OverviewDownloads from './OverviewDownloads';
 import OverviewMapPanel, {type PanelState} from './OverviewMapPanel';
 import OverviewNational from './OverviewNational';
 import OverviewRankings from './OverviewRankings';
+
+const ACCESS_NOTE_ID = 'sodf-access-note';
+const PARTICIPATION_NOTE_ID = 'sodf-participation-note';
 
 const OVERVIEW = [
   OVERVIEW_INTRO,
@@ -142,12 +147,14 @@ export default function OverviewSection({
               value={stats.access}
               unit="%"
               digits={0}
+              note={{marker: '*', id: ACCESS_NOTE_ID}}
               {...statStyle}
             />
             <Stat
               label={'Avg HS\nParticipation'}
               value={stats.participation}
               unit="%"
+              note={{marker: '†', id: PARTICIPATION_NOTE_ID}}
               {...statStyle}
             />
           </StatGroup>
@@ -232,7 +239,13 @@ export default function OverviewSection({
         pastReports={pastReports}
       />
 
-      <OverviewAcknowledgments />
+      <OverviewAcknowledgments
+        notes={[
+          {id: ACCESS_NOTE_ID, marker: '*', text: ACCESS_CAVEAT},
+          {id: PARTICIPATION_NOTE_ID, marker: '†', text: PARTICIPATION_CAVEAT},
+        ]}
+        methodologyHref={methodologyPath(locale)}
+      />
     </>
   );
 }

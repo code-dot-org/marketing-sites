@@ -11,6 +11,7 @@ import {
   GENDER_COLORS,
   HIGHLIGHTS,
   METRIC_COLORS,
+  noParticipationStatement,
   NOT_REPORTED,
   bandFill,
   SCORE_BANDS,
@@ -395,7 +396,7 @@ function ParticipationCard({model}: {model: StateModel}) {
     <PrintCard title="HS Student Participation in Digital Sciences Courses">
       {p.totalPct == null ? (
         <Text size={13} sx={{color: MUTED, textAlign: 'center', py: '16px'}}>
-          Participation data not yet available.
+          {noParticipationStatement(model.postal, model.name)}
         </Text>
       ) : (
         <>

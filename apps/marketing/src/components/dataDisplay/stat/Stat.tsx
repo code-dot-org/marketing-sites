@@ -37,6 +37,8 @@ export interface StatProps {
   color?: BrandColor;
   /** Extra content under the label, such as a link. */
   footer?: ReactNode;
+  /** A footnote: `marker` follows the label; `id` is the note's element, read as the description. */
+  note?: {marker: string; id: string};
 }
 
 /**
@@ -55,6 +57,7 @@ export default function Stat({
   layout = 'default',
   color = 'purplePrimary',
   footer,
+  note,
 }: StatProps) {
   const isPrint = size === 'print';
   const isCentered = layout === 'centered';
@@ -66,6 +69,11 @@ export default function Stat({
   }[size];
   const formatted =
     value == null ? emptyLabel : `${value.toFixed(digits)}${unit ?? ''}`;
+  const mark = note && (
+    <Box component="sup" sx={{ml: '0.1em', lineHeight: 0}}>
+      {note.marker}
+    </Box>
+  );
   const accessibleValue =
     value != null && max != null ? `${formatted} out of ${max}` : formatted;
 
@@ -73,6 +81,7 @@ export default function Stat({
     <Box
       role="group"
       aria-label={`${label.replace(/\n/g, ' ')}: ${accessibleValue}`}
+      aria-describedby={note?.id}
       sx={{
         display: 'flex',
         flexDirection: 'column',
@@ -125,6 +134,7 @@ export default function Stat({
           <Box sx={{mt: 1, whiteSpace: 'pre-line'}}>
             <CustomText type="overline" htmlTag="p" removeMarginBottom>
               {label}
+              {mark}
             </CustomText>
           </Box>
         ) : (
@@ -134,6 +144,7 @@ export default function Stat({
             sx={{whiteSpace: 'pre-line'}}
           >
             {label}
+            {mark}
           </Paragraph>
         )}
       </Box>
