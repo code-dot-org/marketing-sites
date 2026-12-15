@@ -12,7 +12,6 @@ export interface RankListProps {
   rows: RankRow[];
   format: (value: number) => string;
   color: (row: RankRow) => string;
-  locale: string;
   /** Bar scale. Defaults to the largest value in `rows`; pass it when one
    *  ranking is split across lists. */
   max?: number;
@@ -27,7 +26,6 @@ export default function RankList({
   rows,
   format,
   color,
-  locale,
   max: maxProp,
   highlightPostal,
   size = 'default',
@@ -97,7 +95,7 @@ export default function RankList({
                   }}
                 >
                   <Link
-                    href={statePath(row.slug, locale)}
+                    href={statePath(row.slug)}
                     isLinkExternal={false}
                     color="black"
                     // Matches the text-sm rank and value beside it.

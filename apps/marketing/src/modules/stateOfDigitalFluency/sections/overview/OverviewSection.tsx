@@ -61,12 +61,10 @@ const bothGender = (g: {female: number | null; male: number | null} | null) =>
 /** The overview page: national figures and the score map. */
 export default function OverviewSection({
   model,
-  locale,
   nationalSummaryUrl = null,
   pastReports = [],
 }: {
   model: OverviewModel;
-  locale: string;
   /** Marketing's national PDF; the download button shows once it's set. */
   nationalSummaryUrl?: string | null;
   /** File Download entries for the past reports dropdown. */
@@ -97,7 +95,7 @@ export default function OverviewSection({
         name: r.name,
         label: `${r.name}, score ${formatScore(r.total)}, ${bandLabel(r.band)}`,
         fill: r.band ? bandFill(r.band) : null,
-        href: statePath(r.slug, locale),
+        href: statePath(r.slug),
         cells: {
           name: r.name,
           score: formatScore(r.total),
@@ -176,14 +174,14 @@ export default function OverviewSection({
               <Button
                 color="purple"
                 type="primary"
-                href={reportDataPath(locale)}
+                href={reportDataPath()}
                 text="View the report data"
                 iconRightName="angle-right"
               />
               <Button
                 color="purple"
                 type="secondary"
-                href={methodologyPath(locale)}
+                href={methodologyPath()}
                 text="How the score works"
                 iconRightName="angle-right"
               />
@@ -230,7 +228,7 @@ export default function OverviewSection({
         stateCount={model.stateCount}
       />
 
-      <OverviewRankings rankings={model.rankings} locale={locale} />
+      <OverviewRankings rankings={model.rankings} />
 
       <ReportFooter dataAsOf={model.dataAsOf} divider={false} />
 
@@ -244,7 +242,7 @@ export default function OverviewSection({
           {id: ACCESS_NOTE_ID, marker: '*', text: ACCESS_CAVEAT},
           {id: PARTICIPATION_NOTE_ID, marker: '†', text: PARTICIPATION_CAVEAT},
         ]}
-        methodologyHref={methodologyPath(locale)}
+        methodologyHref={methodologyPath()}
       />
     </>
   );

@@ -21,13 +21,7 @@ import PolicyCard, {POLICY_TITLE} from './PolicyCard';
 import ScoreHero from './ScoreHero';
 
 /** One state's profile page. */
-export default function StateSection({
-  model,
-  locale,
-}: {
-  model: StateModel;
-  locale: string;
-}) {
+export default function StateSection({model}: {model: StateModel}) {
   const rank = model.rankings.ranks.score;
   const neighbourLabel = (n: NonNullable<StateModel['prev']>) =>
     `${n.name}${n.rank != null ? ` (#${n.rank})` : ''}`;
@@ -50,17 +44,17 @@ export default function StateSection({
           OVERVIEW_INTRO,
         ]}
         subtitleMaxWidth={[680, 680]}
-        primaryAction={{href: overviewPath(locale), label: 'View all states'}}
+        primaryAction={{href: overviewPath(), label: 'View all states'}}
         secondaryAction={{
-          href: printPath(model.slug, locale),
+          href: printPath(model.slug),
           label: 'View state printable report',
         }}
       />
 
       <ScoreHero
         score={model.score}
-        reportDataHref={reportDataPath(locale)}
-        methodologyHref={methodologyPath(locale)}
+        reportDataHref={reportDataPath()}
+        methodologyHref={methodologyPath()}
       />
 
       <ReportSection
@@ -113,7 +107,7 @@ export default function StateSection({
         >
           {model.prev ? (
             <Link
-              href={statePath(model.prev.slug, locale)}
+              href={statePath(model.prev.slug)}
               isLinkExternal={false}
               icon="arrow-left"
               iconPosition="left"
@@ -126,7 +120,7 @@ export default function StateSection({
           )}
           {model.next && (
             <Link
-              href={statePath(model.next.slug, locale)}
+              href={statePath(model.next.slug)}
               isLinkExternal={false}
               icon="arrow-right"
               removeMarginBottom

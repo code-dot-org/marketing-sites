@@ -706,12 +706,10 @@ export default function PrintReport({
   model,
   national,
   stateCount,
-  locale,
 }: {
   model: StateModel;
   national: NationalModel;
   stateCount: number;
-  locale: string;
 }) {
   const {score, rankings, dataAsOf, narratives, name, postal} = model;
   const year = dataAsOf ? dataAsOf.slice(0, 4) : null;
@@ -724,7 +722,7 @@ export default function PrintReport({
   return (
     <PrintLayout
       back={{
-        href: statePath(model.slug, locale),
+        href: statePath(model.slug),
         label: `Back to ${name} profile`,
       }}
     >

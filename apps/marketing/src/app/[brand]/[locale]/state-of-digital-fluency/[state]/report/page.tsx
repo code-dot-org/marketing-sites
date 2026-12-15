@@ -38,7 +38,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 
 /** One state's 8-page printable report (noindex). */
 export default async function StateOfDigitalFluencyPrintPage({params}: Props) {
-  const {brand, locale, state} = await params;
+  const {brand, state} = await params;
   const jurisdiction = JURISDICTION_BY_SLUG.get(state);
   if (!jurisdiction) {
     notFound();
@@ -56,7 +56,6 @@ export default async function StateOfDigitalFluencyPrintPage({params}: Props) {
         model={model}
         national={toNationalModel(report)}
         stateCount={report.data.states.length}
-        locale={locale}
       />
     </ReportMain>
   );

@@ -28,7 +28,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 
 /** The State of Digital Fluency overview, on code.org only. */
 export default async function StateOfDigitalFluencyPage({params}: Props) {
-  const {brand, locale} = await params;
+  const {brand} = await params;
   const {report, isDraft} = await loadReport(brand);
   const [nationalSummaryUrl, pastReports] = await Promise.all([
     getNationalSummaryUrl({isDraft}),
@@ -39,7 +39,6 @@ export default async function StateOfDigitalFluencyPage({params}: Props) {
     <ReportMain warnings={report.warnings} isDraft={isDraft}>
       <OverviewSection
         model={toOverviewModel(report)}
-        locale={locale}
         nationalSummaryUrl={nationalSummaryUrl}
         pastReports={pastReports}
       />
