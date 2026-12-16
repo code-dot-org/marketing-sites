@@ -5,6 +5,7 @@ import {
   CustomText,
   Divider,
   Heading,
+  Link,
   Paragraph,
   Section,
 } from '@/components/dataDisplay/brandComponents';
@@ -39,8 +40,41 @@ const ROWS: {label: string; body: ReactNode[]}[] = [
   },
 ];
 
-/** The overview's closing credits and thanks: heading left, rows right. */
-export default function OverviewAcknowledgments() {
+/** A footnote to a marked figure higher up the page; `id` is its description target. */
+export type OverviewNote = {id: string; marker: string; text: string};
+
+/** The overview's closing credits, thanks and footnotes: heading left, rows right. */
+export default function OverviewAcknowledgments({
+  notes = [],
+  methodologyHref,
+}: {
+  notes?: OverviewNote[];
+  methodologyHref: string;
+}) {
+  const rows = notes.length
+    ? [
+        ...ROWS,
+        {
+          label: 'Footnotes',
+          body: notes.map(n => (
+            <span key={n.id} id={n.id}>
+              <span aria-hidden>{n.marker} </span>
+              {n.text} See the{' '}
+              <Link
+                href={methodologyHref}
+                isLinkExternal={false}
+                inline
+                removeMarginBottom
+              >
+                methodology
+              </Link>{' '}
+              for details.
+            </span>
+          )),
+        },
+      ]
+    : ROWS;
+
   return (
     <Section background="white" padding="l" divider="primary">
       <Box
@@ -61,7 +95,7 @@ export default function OverviewAcknowledgments() {
           Acknowledgments
         </Heading>
         <Box sx={{pt: '10px'}}>
-          {ROWS.map(({label, body}, i) => (
+          {rows.map(({label, body}, i) => (
             <Fragment key={label}>
               {i > 0 && <Divider margin="m" />}
               <CustomText

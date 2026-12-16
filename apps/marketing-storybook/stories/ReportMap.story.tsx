@@ -65,7 +65,7 @@ export const KeyboardFocus: Story = {
     // Enter follows the link; check where without leaving the story frame.
     await expect(alabama).toHaveAttribute(
       'href',
-      '/en-US/state-of-digital-fluency/al',
+      '/state-of-digital-fluency/al',
     );
   },
 };

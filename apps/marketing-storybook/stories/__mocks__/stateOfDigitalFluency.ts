@@ -125,7 +125,7 @@ export const mapRegions: MapRegion[] = overview.regions.map(r => ({
   name: r.name,
   label: `${r.name}, score ${formatScore(r.total)}, ${bandLabel(r.band)}`,
   fill: r.band ? bandFill(r.band) : null,
-  href: statePath(r.slug, 'en-US'),
+  href: statePath(r.slug),
   cells: {
     name: r.name,
     score: formatScore(r.total),

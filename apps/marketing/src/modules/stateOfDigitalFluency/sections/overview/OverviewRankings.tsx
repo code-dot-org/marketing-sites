@@ -84,10 +84,8 @@ function ListHeading({title, subtitle}: {title: string; subtitle: string}) {
 /** The overview's ranking sections: score in two columns, then access and participation side by side. */
 export default function OverviewRankings({
   rankings,
-  locale,
 }: {
   rankings: RankingsModel;
-  locale: string;
 }) {
   const scoreColumns = [
     rankings.score.slice(0, SCORE_COLUMN_LENGTH),
@@ -120,7 +118,6 @@ export default function OverviewRankings({
                 max={scoreMax}
                 format={formatScore}
                 color={row => bandFill(row.band)}
-                locale={locale}
               />
             ))}
           </FlexColumns>
@@ -143,7 +140,6 @@ export default function OverviewRankings({
               rows={rankings.access}
               format={v => `${v.toFixed(0)}%`}
               color={() => METRIC_COLORS.access}
-              locale={locale}
             />
           </ReportPanel>
           <ReportPanel bordered>
@@ -156,7 +152,6 @@ export default function OverviewRankings({
               rows={rankings.participation}
               format={v => `${v.toFixed(1)}%`}
               color={() => METRIC_COLORS.participation}
-              locale={locale}
             />
           </ReportPanel>
         </FlexColumns>

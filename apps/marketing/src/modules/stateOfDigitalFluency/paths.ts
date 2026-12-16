@@ -5,17 +5,13 @@ export const REPORT_BASE_PATH = '/state-of-digital-fluency';
 export const MAP_ANCHOR = 'map';
 export const RANKINGS_ANCHOR = 'rankings';
 
-const withLocale = (path: string, locale?: string) =>
-  locale ? `/${locale}${path}` : path;
+// Links carry no locale prefix; the site routes bare paths to the reader's locale.
+export const overviewPath = () => REPORT_BASE_PATH;
 
-export const overviewPath = (locale?: string) =>
-  withLocale(REPORT_BASE_PATH, locale);
+export const statePath = (slug: string) => `${REPORT_BASE_PATH}/${slug}`;
 
-export const statePath = (slug: string, locale?: string) =>
-  withLocale(`${REPORT_BASE_PATH}/${slug}`, locale);
+export const printPath = (slug: string) => `${REPORT_BASE_PATH}/${slug}/report`;
 
-export const printPath = (slug: string, locale?: string) =>
-  withLocale(`${REPORT_BASE_PATH}/${slug}/report`, locale);
+export const methodologyPath = () => `${REPORT_BASE_PATH}/methodology`;
 
-export const methodologyPath = (locale?: string) =>
-  withLocale(`${REPORT_BASE_PATH}/methodology`, locale);
+export const reportDataPath = () => `${REPORT_BASE_PATH}/report-data`;

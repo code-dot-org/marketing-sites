@@ -11,6 +11,7 @@ import {
   GENDER_COLORS,
   HIGHLIGHTS,
   METRIC_COLORS,
+  noParticipationStatement,
   NOT_REPORTED,
   bandFill,
   SCORE_BANDS,
@@ -395,7 +396,7 @@ function ParticipationCard({model}: {model: StateModel}) {
     <PrintCard title="HS Student Participation in Digital Sciences Courses">
       {p.totalPct == null ? (
         <Text size={13} sx={{color: MUTED, textAlign: 'center', py: '16px'}}>
-          Participation data not yet available.
+          {noParticipationStatement(model.postal, model.name)}
         </Text>
       ) : (
         <>
@@ -705,12 +706,10 @@ export default function PrintReport({
   model,
   national,
   stateCount,
-  locale,
 }: {
   model: StateModel;
   national: NationalModel;
   stateCount: number;
-  locale: string;
 }) {
   const {score, rankings, dataAsOf, narratives, name, postal} = model;
   const year = dataAsOf ? dataAsOf.slice(0, 4) : null;
@@ -723,7 +722,7 @@ export default function PrintReport({
   return (
     <PrintLayout
       back={{
-        href: statePath(model.slug, locale),
+        href: statePath(model.slug),
         label: `Back to ${name} profile`,
       }}
     >

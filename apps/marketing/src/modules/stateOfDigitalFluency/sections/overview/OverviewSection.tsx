@@ -1,19 +1,26 @@
 import Box from '@mui/material/Box';
 
-import {Link} from '@/components/dataDisplay/brandComponents';
+import {Button} from '@/components/dataDisplay/brandComponents';
 import UsMap from '@/components/dataDisplay/map/UsMap';
 import Stat from '@/components/dataDisplay/stat/Stat';
 import StatGroup from '@/components/dataDisplay/stat/StatGroup';
 import type {FileDownloadEntry} from '@/types/contentful/entries/FileDownload';
 
 import {
+  ACCESS_CAVEAT,
   bandFill,
   NATIONAL_SUMMARY_LABEL,
   NOT_REPORTED,
   OVERVIEW_INTRO,
+  PARTICIPATION_CAVEAT,
   SCORE_BANDS,
 } from '../../constants';
-import {MAP_ANCHOR, methodologyPath, statePath} from '../../paths';
+import {
+  MAP_ANCHOR,
+  methodologyPath,
+  reportDataPath,
+  statePath,
+} from '../../paths';
 import {
   formatPercent,
   formatRank,
@@ -27,6 +34,9 @@ import OverviewDownloads from './OverviewDownloads';
 import OverviewMapPanel, {type PanelState} from './OverviewMapPanel';
 import OverviewNational from './OverviewNational';
 import OverviewRankings from './OverviewRankings';
+
+const ACCESS_NOTE_ID = 'sodf-access-note';
+const PARTICIPATION_NOTE_ID = 'sodf-participation-note';
 
 const OVERVIEW = [
   OVERVIEW_INTRO,
@@ -51,12 +61,10 @@ const bothGender = (g: {female: number | null; male: number | null} | null) =>
 /** The overview page: national figures and the score map. */
 export default function OverviewSection({
   model,
-  locale,
   nationalSummaryUrl = null,
   pastReports = [],
 }: {
   model: OverviewModel;
-  locale: string;
   /** Marketing's national PDF; the download button shows once it's set. */
   nationalSummaryUrl?: string | null;
   /** File Download entries for the past reports dropdown. */
@@ -87,7 +95,7 @@ export default function OverviewSection({
         name: r.name,
         label: `${r.name}, score ${formatScore(r.total)}, ${bandLabel(r.band)}`,
         fill: r.band ? bandFill(r.band) : null,
-        href: statePath(r.slug, locale),
+        href: statePath(r.slug),
         cells: {
           name: r.name,
           score: formatScore(r.total),
@@ -137,12 +145,14 @@ export default function OverviewSection({
               value={stats.access}
               unit="%"
               digits={0}
+              note={{marker: '*', id: ACCESS_NOTE_ID}}
               {...statStyle}
             />
             <Stat
               label={'Avg HS\nParticipation'}
               value={stats.participation}
               unit="%"
+              note={{marker: '†', id: PARTICIPATION_NOTE_ID}}
               {...statStyle}
             />
           </StatGroup>
@@ -160,16 +170,21 @@ export default function OverviewSection({
         <OverviewMapPanel
           map={map}
           footer={
-            <Box sx={{textAlign: 'left'}}>
-              <Link
-                href={methodologyPath(locale)}
-                isLinkExternal={false}
-                icon="arrow-right"
-                size="s"
-                removeMarginBottom
-              >
-                How the score works
-              </Link>
+            <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 2}}>
+              <Button
+                color="purple"
+                type="primary"
+                href={reportDataPath()}
+                text="View the report data"
+                iconRightName="angle-right"
+              />
+              <Button
+                color="purple"
+                type="secondary"
+                href={methodologyPath()}
+                text="How the score works"
+                iconRightName="angle-right"
+              />
             </Box>
           }
           national={{
@@ -213,7 +228,7 @@ export default function OverviewSection({
         stateCount={model.stateCount}
       />
 
-      <OverviewRankings rankings={model.rankings} locale={locale} />
+      <OverviewRankings rankings={model.rankings} />
 
       <ReportFooter dataAsOf={model.dataAsOf} divider={false} />
 
@@ -222,7 +237,13 @@ export default function OverviewSection({
         pastReports={pastReports}
       />
 
-      <OverviewAcknowledgments />
+      <OverviewAcknowledgments
+        notes={[
+          {id: ACCESS_NOTE_ID, marker: '*', text: ACCESS_CAVEAT},
+          {id: PARTICIPATION_NOTE_ID, marker: '†', text: PARTICIPATION_CAVEAT},
+        ]}
+        methodologyHref={methodologyPath()}
+      />
     </>
   );
 }

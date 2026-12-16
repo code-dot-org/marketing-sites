@@ -9,7 +9,11 @@ import {
 import Pie from '@/components/dataDisplay/chart/Pie';
 import {textCell} from '@/components/dataDisplay/typeScale';
 
-import {GENDER_COLORS, NOT_REPORTED} from '../../constants';
+import {
+  GENDER_COLORS,
+  noParticipationStatement,
+  NOT_REPORTED,
+} from '../../constants';
 import {formatChange, type StateModel} from '../../readReport';
 import {Narrative} from '../common';
 
@@ -38,7 +42,7 @@ export default function ParticipationCard({
 }: {
   model: Pick<
     StateModel,
-    'participation' | 'seniorCohort' | 'narratives' | 'name'
+    'participation' | 'seniorCohort' | 'narratives' | 'name' | 'postal'
   >;
   size?: 'default' | 'print';
   showNarrative?: boolean;
@@ -59,7 +63,7 @@ export default function ParticipationCard({
           visualAppearance="text-md"
           color="gray6"
         >
-          Participation data not yet available for this state.
+          {noParticipationStatement(model.postal, model.name)}
         </Paragraph>
         {narrative}
       </Box>

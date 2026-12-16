@@ -35,7 +35,7 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 
 /** One state's profile. The segment is the lowercase postal code. */
 export default async function StateOfDigitalFluencyStatePage({params}: Props) {
-  const {brand, locale, state} = await params;
+  const {brand, state} = await params;
   const jurisdiction = JURISDICTION_BY_SLUG.get(state);
   if (!jurisdiction) {
     notFound();
@@ -49,7 +49,7 @@ export default async function StateOfDigitalFluencyStatePage({params}: Props) {
 
   return (
     <ReportMain warnings={report.warnings} isDraft={isDraft}>
-      <StateSection model={model} locale={locale} />
+      <StateSection model={model} />
     </ReportMain>
   );
 }
